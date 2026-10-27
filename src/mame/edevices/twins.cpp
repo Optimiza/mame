@@ -182,6 +182,7 @@ public:
 	{}
 
 	void twinsed1(machine_config &config);
+	void lineup(machine_config &config);
 
 private:
 	void twinsed1_io(address_map &map) ATTR_COLD;
@@ -597,6 +598,14 @@ void twinsed1_state::twinsed1(machine_config &config)
 	sound_config(config);
 }
 
+void twinsed1_state::lineup(machine_config &config)
+{
+	twinsed1(config);
+
+	// LineUp draws 320x200 (a mode 13h frame in 64000 bytes of VRAM), so the bottom 4 lines are never written
+	m_screen->set_raw(8000000, 512, 0, 320, 312, 0, 200);
+}
+
 void twins_state::twins(machine_config &config)
 {
 	// basic machine hardware
@@ -772,4 +781,4 @@ GAME( 1994, twinsed2, twins,  twins,    twins, twins_state,    init_twinsed2,   
 GAME( 1994, spider,   0,      spider,   twins, spider_state,   empty_init,      ROT0, "Buena Vision",                          "Spider (Buena Vision, without nudity)",     MACHINE_IMPERFECT_GRAPHICS | MACHINE_SUPPORTS_SAVE )
 GAME( 1994, spidern,  spider, spider,   twins, spider_state,   empty_init,      ROT0, "Buena Vision",                          "Spider (Buena Vision, with nudity)",        MACHINE_IMPERFECT_GRAPHICS | MACHINE_SUPPORTS_SAVE )
 
-GAME( 1994, lineup,   0,      twinsed1, twins, twinsed1_state, empty_init,      ROT0, "Eco-Games / GAMART",                    "LineUp",                                    MACHINE_SUPPORTS_SAVE )
+GAME( 1994, lineup,   0,      lineup,   twins, twinsed1_state, empty_init,      ROT0, "Eco-Games / GAMART",                    "LineUp",                                    MACHINE_SUPPORTS_SAVE )
