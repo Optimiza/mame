@@ -695,6 +695,30 @@ ROM_START( twinsed2 )
 	ROM_LOAD("24c02.u15", 0x000, 0x100, CRC(2ff05b0e) SHA1(df6854446ba83f4a13ddf68bd2d0bc35be21be79) )
 ROM_END
 
+/*
+LineUp -- Eco-Games / GAMART, 1994.
+
+Arcade puzzle game (Tetris-style, with duelling columns) that shares
+the hardware of the twins family (V30 + AY-3-8910 + 24C02 EEPROM,
+palette write @ 0x0006-7, palette offset reset @ 0x000E-F).  The
+asm/inc source and the build tooling live in the lineup-mame repo.
+The ROMs are the product of TASM 3.1 plus that repo's own
+linker/locator (docs/pipeline-build.md there).
+
+The CRC/SHA1 reflect the currently blessed ROM.  `make bless` in
+lineup-mame rewrites this block in a MAME checkout and rebuilds
+mamelineup; the copy in the patch is updated by hand, and that repo's
+CI checks it against the tracked romset.
+*/
+ROM_START( lineup )
+	ROM_REGION16_LE( 0x100000, "ipl", 0 )
+	ROM_LOAD16_BYTE( "1.bin", 0x000000, 0x080000, CRC(2f326f4d) SHA1(75c066fbd1e595d35081cfaac861daa31f3ddb88) )
+	ROM_LOAD16_BYTE( "2.bin", 0x000001, 0x080000, CRC(406ee7a6) SHA1(7d23fcd33a8b87cfeb22ca27c32dd212b71b895d) )
+
+	ROM_REGION( 0x100, "i2cmem", 0 )
+	ROM_LOAD( "24c02.u15", 0x000, 0x100, CRC(0d968558) SHA1(b376885ac8452b6cbf9ced81b1080bfd570d9b91) )
+ROM_END
+
 ROM_START( spider )
 	ROM_REGION16_LE( 0x100000, "ipl", 0 )
 	ROM_LOAD16_BYTE( "20.bin", 0x000001, 0x080000, CRC(25e15f11) SHA1(b728f35c817f60a294e38d66559da8977b94a1f5) )
@@ -747,3 +771,5 @@ GAME( 1994, twinsed2, twins,  twins,    twins, twins_state,    init_twinsed2,   
 
 GAME( 1994, spider,   0,      spider,   twins, spider_state,   empty_init,      ROT0, "Buena Vision",                          "Spider (Buena Vision, without nudity)",     MACHINE_IMPERFECT_GRAPHICS | MACHINE_SUPPORTS_SAVE )
 GAME( 1994, spidern,  spider, spider,   twins, spider_state,   empty_init,      ROT0, "Buena Vision",                          "Spider (Buena Vision, with nudity)",        MACHINE_IMPERFECT_GRAPHICS | MACHINE_SUPPORTS_SAVE )
+
+GAME( 1994, lineup,   0,      twinsed1, twins, twinsed1_state, empty_init,      ROT0, "Eco-Games / GAMART",                    "LineUp",                                    MACHINE_SUPPORTS_SAVE )
