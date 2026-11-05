@@ -554,7 +554,7 @@ ROM_START( speedf )
 
 	// 4 banks of 256 KB, selected by REGOKI
 	ROM_REGION( 0x100000, "oki", ROMREGION_ERASE00 )
-	ROM_LOAD( "diver.oki", 0x000000, 0x100000, CRC(995d39e8) SHA1(84171e947aa4968d41e3c8ea455ab1cbded1c5f4) )
+	ROM_LOAD( "speedf.oki", 0x000000, 0x100000, CRC(995d39e8) SHA1(84171e947aa4968d41e3c8ea455ab1cbded1c5f4) )
 ROM_END
 
 } // anonymous namespace
