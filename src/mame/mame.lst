@@ -33549,6 +33549,9 @@ trvhanga
 @source:misc/spdamjes.cpp
 spdamjes
 
+@source:misc/speedf.cpp
+speedf
+
 @source:misc/spitfire.cpp
 spitfire
 spitfirea

@@ -31,6 +31,7 @@ public:
 
 	void set_rom(const void *base, u32 size);
 	void set_rom_bank(int bank);
+	u32 current_bank() const { return m_cur_bank; }
 
 protected:
 	typename memory_access<AddrWidth, DataWidth, AddrShift, Endian>::cache m_rom_cache;

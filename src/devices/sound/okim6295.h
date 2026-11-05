@@ -44,6 +44,8 @@ public:
 
 	// inline configuration helpers
 	void config_pin7(pin7_state pin7) { assert(!started()); m_pin7_state = pin7; }
+	// a board whose bank latch moves while voices play: each voice reads the bank it was started in
+	void config_per_voice_bank(bool enable) { assert(!started()); m_per_voice_bank = enable; }
 
 	// runtime configuration
 	void set_pin7(int pin7);
@@ -78,6 +80,7 @@ protected:
 		uint32_t        m_sample;         // current sample number
 		uint32_t        m_count;          // total samples to play
 		sound_stream::sample_t m_volume; // output volume
+		uint8_t         m_play_bank;      // bank the voice was started in (per-voice banking)
 	};
 
 	// configuration state
@@ -90,6 +93,9 @@ protected:
 	int32_t               m_command;
 	sound_stream *        m_stream;
 	uint8_t               m_pin7_state;
+	bool                  m_per_voice_bank;
+	// set while sound_stream_update switches banks per voice, so rom_bank_pre_change does not re-enter the stream update
+	bool                  m_in_generation;
 
 	static const sound_stream::sample_t s_volume_table[16];
 };
