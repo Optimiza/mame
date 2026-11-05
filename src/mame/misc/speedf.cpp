@@ -703,7 +703,7 @@ INTERRUPT_GEN_MEMBER(speedf_state::irq)/* right? */
 //    by modern standards; SPEEDF assets are mastered at 8 kHz so we
 //    configure the chip to match.
 //  - OKI ROM region grows to 1 MB (4 banks of 256 KB), loaded whole
-//    from the romset's diver.oki.  REGOKI's two bank-select bits are
+//    from the romset's speedf.oki.  REGOKI's two bank-select bits are
 //    wired up in regoki_bank_w above.
 void speedf_state::speedf(machine_config &config)
 {
@@ -765,7 +765,7 @@ ROM_START( speedf )
 	// 1 MB OKI region: 4 banks of 256 KB.  REGOKI bits 0-1 select the
 	// active bank (regoki_bank_w in speedf_state).
 	ROM_REGION( 0x100000, "oki", ROMREGION_ERASE00 )
-	ROM_LOAD( "diver.oki", 0x000000, 0x100000, CRC(995d39e8) SHA1(84171e947aa4968d41e3c8ea455ab1cbded1c5f4) )
+	ROM_LOAD( "speedf.oki", 0x000000, 0x100000, CRC(995d39e8) SHA1(84171e947aa4968d41e3c8ea455ab1cbded1c5f4) )
 ROM_END
 
 // only the graphics differ between the two sets, code section is the same
