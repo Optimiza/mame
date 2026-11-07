@@ -549,8 +549,8 @@ void speedf_state::speedf(machine_config &config)
 // samples; neither is dumped from a board
 ROM_START( speedf )
 	ROM_REGION16_LE( 0x100000, "maincpu", 0 )
-	ROM_LOAD16_BYTE( "1.bin", 0x000000, 0x070000, CRC(4539ac57) SHA1(b991041c55f76714e1c95d70b93a534452e9f8ca) )
-	ROM_LOAD16_BYTE( "2.bin", 0x000001, 0x070000, CRC(d4dcd115) SHA1(b26102f2b3a0c00567d3d54811377f9673de838b) )
+	ROM_LOAD16_BYTE( "1.bin", 0x000000, 0x070000, CRC(44ad847a) SHA1(a0053f184227959ae3f40791c3fdabde53eb8218) )
+	ROM_LOAD16_BYTE( "2.bin", 0x000001, 0x070000, CRC(11c42f71) SHA1(cb38170574ca463c0787005ffa94a7e9db81ba2a) )
 
 	// 4 banks of 256 KB, selected by REGOKI
 	ROM_REGION( 0x100000, "oki", ROMREGION_ERASE00 )
