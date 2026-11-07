@@ -304,7 +304,7 @@ void okim6295_device::write(uint8_t command)
 					// invalid samples go here
 					else
 					{
-						logerror("Requested to play invalid sample %02x\n", m_command);
+						logerror("Requested to play invalid sample %02x in bank %u\n", m_command, current_bank());
 					}
 				}
 				else
