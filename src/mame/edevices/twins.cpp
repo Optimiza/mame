@@ -714,8 +714,8 @@ are assembled from the game's source, not dumped from a board.
 */
 ROM_START( lineup )
 	ROM_REGION16_LE( 0x100000, "ipl", 0 )
-	ROM_LOAD16_BYTE( "1.bin", 0x000000, 0x080000, CRC(2f326f4d) SHA1(75c066fbd1e595d35081cfaac861daa31f3ddb88) )
-	ROM_LOAD16_BYTE( "2.bin", 0x000001, 0x080000, CRC(406ee7a6) SHA1(7d23fcd33a8b87cfeb22ca27c32dd212b71b895d) )
+	ROM_LOAD16_BYTE( "1.bin", 0x000000, 0x080000, CRC(95c5096e) SHA1(35a83c6e74115fc5c52fab5c8d6d0d45eef419de) )
+	ROM_LOAD16_BYTE( "2.bin", 0x000001, 0x080000, CRC(796049a6) SHA1(b4c43de84fd7ca2f7767004f0cb5eaba5c8f291a) )
 
 	ROM_REGION( 0x100, "i2cmem", 0 )
 	ROM_LOAD( "24c02.u15", 0x000, 0x100, CRC(0d968558) SHA1(b376885ac8452b6cbf9ced81b1080bfd570d9b91) )
