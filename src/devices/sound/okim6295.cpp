@@ -191,13 +191,17 @@ void okim6295_device::sound_stream_update(sound_stream &stream)
 
 	// each voice reads from the bank it was started in, so a later move of the bank latch
 	// (to start another voice) does not redirect the voices already playing
+	// and the latch the game set is put back afterwards: write() reads the phrase table through
+	// it just after a stream update, so a voice's bank left there redirects that read
 	m_in_generation = true;
+	const u32 latched = current_bank();
 	for (auto & elem : m_voice)
 	{
 		if (elem.m_playing)
 			set_rom_bank(elem.m_play_bank);
 		elem.generate_adpcm(*this, stream);
 	}
+	set_rom_bank(latched);
 	m_in_generation = false;
 }
 
