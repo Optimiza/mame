@@ -92,7 +92,9 @@ okim6295_device::okim6295_device(const machine_config &mconfig, const char *tag,
 	m_region(*this, DEVICE_SELF),
 	m_command(-1),
 	m_stream(nullptr),
-	m_pin7_state(~uint8_t(0))
+	m_pin7_state(~uint8_t(0)),
+	m_per_voice_bank(false),
+	m_in_generation(false)
 {
 }
 
@@ -132,6 +134,8 @@ void okim6295_device::device_start()
 		save_item(NAME(m_voice[voicenum].m_adpcm.m_step), voicenum);
 		save_item(NAME(m_voice[voicenum].m_volume), voicenum);
 		save_item(NAME(m_voice[voicenum].m_base_offset), voicenum);
+		if (m_per_voice_bank)
+			save_item(NAME(m_voice[voicenum].m_play_bank), voicenum);
 	}
 }
 
@@ -178,8 +182,27 @@ void okim6295_device::device_clock_changed()
 void okim6295_device::sound_stream_update(sound_stream &stream)
 {
 	// iterate over voices and accumulate sample data
+	if (!m_per_voice_bank)
+	{
+		for (auto & elem : m_voice)
+			elem.generate_adpcm(*this, stream);
+		return;
+	}
+
+	// each voice reads from the bank it was started in, so a later move of the bank latch
+	// (to start another voice) does not redirect the voices already playing
+	// and the latch the game set is put back afterwards: write() reads the phrase table through
+	// it just after a stream update, so a voice's bank left there redirects that read
+	m_in_generation = true;
+	const u32 latched = current_bank();
 	for (auto & elem : m_voice)
+	{
+		if (elem.m_playing)
+			set_rom_bank(elem.m_play_bank);
 		elem.generate_adpcm(*this, stream);
+	}
+	set_rom_bank(latched);
+	m_in_generation = false;
 }
 
 
@@ -190,7 +213,8 @@ void okim6295_device::sound_stream_update(sound_stream &stream)
 
 void okim6295_device::rom_bank_pre_change()
 {
-	m_stream->update();
+	if (!m_in_generation)
+		m_stream->update();
 }
 
 
@@ -274,12 +298,13 @@ void okim6295_device::write(uint8_t command)
 						// also reset the ADPCM parameters
 						voice.m_adpcm.reset();
 						voice.m_volume = s_volume_table[command & 0x0f];
+						voice.m_play_bank = uint8_t(current_bank());
 					}
 
 					// invalid samples go here
 					else
 					{
-						logerror("Requested to play invalid sample %02x\n", m_command);
+						logerror("Requested to play invalid sample %02x in bank %u\n", m_command, current_bank());
 					}
 				}
 				else
@@ -325,7 +350,8 @@ okim6295_device::okim_voice::okim_voice() :
 	m_base_offset(0),
 	m_sample(0),
 	m_count(0),
-	m_volume(0)
+	m_volume(0),
+	m_play_bank(0)
 {
 }
 
