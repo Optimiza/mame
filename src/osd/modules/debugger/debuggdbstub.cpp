@@ -903,7 +903,6 @@ private:
 	struct gdb_thread
 	{
 		cpu_device *cpu;
-		device_state_interface *state;
 		device_memory_interface *memory;
 		address_space *space;
 		bool is_be;
@@ -916,6 +915,7 @@ private:
 
 	void init_thread(gdb_thread &thread);
 	gdb_thread &visible_thread();
+	gdb_thread &selected_thread();
 	void generate_target_xml(gdb_thread &thread);
 	std::string get_register_string(const gdb_thread &thread, int gdb_regnum);
 	bool parse_register_string(const gdb_thread &thread, uint64_t *pvalue, const char *buf, int gdb_regnum);
@@ -1054,8 +1054,9 @@ void debug_gdbstub::generate_target_xml(gdb_thread &thread)
 // still worth serving.
 void debug_gdbstub::init_thread(gdb_thread &thread)
 {
-	thread.cpu->interface(thread.state);
-	assert(thread.state != nullptr);
+	device_state_interface *state;
+	thread.cpu->interface(state);
+	assert(state != nullptr);
 	thread.cpu->interface(thread.memory);
 	assert(thread.memory != nullptr);
 	// a CPU with no program space answers an error to the memory packets of its thread
@@ -1072,7 +1073,7 @@ void debug_gdbstub::init_thread(gdb_thread &thread)
 	}
 
 #if 0
-	for ( const auto &entry: thread.state->state_entries() )
+	for ( const auto &entry: state->state_entries() )
 	{
 		const char *symbol = entry->symbol();
 		uint8_t datasize = entry->datasize();
@@ -1092,7 +1093,7 @@ void debug_gdbstub::init_thread(gdb_thread &thread)
 			const device_state_entry *entry_found = nullptr;
 			if ( reg.state_name != nullptr )
 			{
-				for ( const auto &entry: thread.state->state_entries() )
+				for ( const auto &entry: state->state_entries() )
 					if ( entry->symbol() == reg.state_name )
 					{
 						entry_found = entry.get();
@@ -1135,20 +1136,20 @@ void debug_gdbstub::init_thread(gdb_thread &thread)
 		};
 		for ( const auto &reg: thread.registers )
 			used_names.insert(reg.gdb_name);
-		for (device_state_interface &state : device_interface_enumerator<device_state_interface>(m_machine->root_device()))
+		for (device_state_interface &dev_state : device_interface_enumerator<device_state_interface>(m_machine->root_device()))
 		{
-			if ( &state.device() == thread.cpu )
+			if ( &dev_state.device() == thread.cpu )
 				continue;
 			// ':' -> '/' keeps the path hierarchy unambiguous: device
 			// tags may contain '_' themselves
-			std::string tag = state.device().tag();
+			std::string tag = dev_state.device().tag();
 			std::replace(tag.begin(), tag.end(), ':', '/');
 			sanitize(tag, true);
 			tag.erase(0, tag.find_first_not_of("_/"));
 			tag.erase(tag.find_last_not_of("_/") + 1);
 			tag.insert(tag.begin(), '/');
 			std::string feature_name = "mame." + tag;
-			for ( const auto &entry: state.state_entries() )
+			for ( const auto &entry: dev_state.state_entries() )
 			{
 				if ( !entry->visible() || entry->divider() )
 					continue;
@@ -1319,7 +1320,7 @@ debug_gdbstub::cmd_reply debug_gdbstub::handle_D(const char *buf)
 // Read general registers.
 debug_gdbstub::cmd_reply debug_gdbstub::handle_g(const char *buf)
 {
-	const gdb_thread &thread = m_threads[m_g_thread];
+	const gdb_thread &thread = selected_thread();
 	if ( !m_target_xml_sent || !thread.has_map )
 		return REPLY_ENN;
 	if ( *buf != '\0' )
@@ -1335,7 +1336,7 @@ debug_gdbstub::cmd_reply debug_gdbstub::handle_g(const char *buf)
 // Write general registers.
 debug_gdbstub::cmd_reply debug_gdbstub::handle_G(const char *buf)
 {
-	const gdb_thread &thread = m_threads[m_g_thread];
+	const gdb_thread &thread = selected_thread();
 	if ( !m_target_xml_sent || !thread.has_map )
 		return REPLY_ENN;
 	for ( const auto &reg: thread.registers )
@@ -1398,7 +1399,7 @@ debug_gdbstub::cmd_reply debug_gdbstub::handle_m(const char *buf)
 	if ( sscanf(buf, "%" PRIx64 ",%" PRIx64, &address, &length) != 2 )
 		return REPLY_ENN;
 
-	const gdb_thread &thread = m_threads[m_g_thread];
+	const gdb_thread &thread = selected_thread();
 	offs_t offset = address;
 	address_space *tspace;
 	if ( thread.space == nullptr || !thread.memory->translate(thread.space->spacenum(), device_memory_interface::TR_READ, offset, tspace) )
@@ -1445,7 +1446,7 @@ debug_gdbstub::cmd_reply debug_gdbstub::handle_M(const char *buf)
 	if ( sscanf(buf, "%" PRIx64 ",%" PRIx64 ":%n", &address, &length, &buf_offset) != 2 )
 		return REPLY_ENN;
 
-	const gdb_thread &thread = m_threads[m_g_thread];
+	const gdb_thread &thread = selected_thread();
 	offs_t offset = address;
 	address_space *tspace;
 	if ( thread.space == nullptr || !thread.memory->translate(thread.space->spacenum(), device_memory_interface::TR_READ, offset, tspace) )
@@ -1467,7 +1468,7 @@ debug_gdbstub::cmd_reply debug_gdbstub::handle_M(const char *buf)
 // Read the value of register n.
 debug_gdbstub::cmd_reply debug_gdbstub::handle_p(const char *buf)
 {
-	const gdb_thread &thread = m_threads[m_g_thread];
+	const gdb_thread &thread = selected_thread();
 	if ( !m_target_xml_sent || !thread.has_map )
 		return REPLY_ENN;
 	int gdb_regnum;
@@ -1482,7 +1483,7 @@ debug_gdbstub::cmd_reply debug_gdbstub::handle_p(const char *buf)
 // Write register n... with value r... .
 debug_gdbstub::cmd_reply debug_gdbstub::handle_P(const char *buf)
 {
-	const gdb_thread &thread = m_threads[m_g_thread];
+	const gdb_thread &thread = selected_thread();
 	if ( !m_target_xml_sent || !thread.has_map )
 		return REPLY_ENN;
 	int gdb_regnum;
@@ -1583,7 +1584,7 @@ debug_gdbstub::cmd_reply debug_gdbstub::handle_q(const char *buf)
 				// the description of the thread 'Hg' selected
 				if ( m_threads.empty() )
 					return REPLY_ENN;
-				gdb_thread &thread = m_threads[m_g_thread];
+				gdb_thread &thread = selected_thread();
 				if ( !thread.has_map )
 					return REPLY_ENN;
 				if ( thread.target_xml.empty() )
@@ -1930,7 +1931,7 @@ int debug_gdbstub::parse_thread_id(const char *buf)
 {
 	if ( buf[0] == '-' && buf[1] == '1' && buf[2] == '\0' )
 		return -1;
-	unsigned long id = 0;
+	u32 id = 0;
 	for ( const char *p = buf; *p != '\0'; p++ )
 	{
 		if ( !isxdigit(uint8_t(*p)) || id > m_threads.size() )
@@ -1964,6 +1965,14 @@ debug_gdbstub::gdb_thread &debug_gdbstub::visible_thread()
 {
 	int const id = visible_thread_id();
 	return m_threads[id != 0 ? id - 1 : 0];
+}
+
+//-------------------------------------------------------------------------
+// The thread 'Hg' selected, which 'g', 'G', 'p', 'P', 'm', 'M' and
+// target.xml describe; the first CPU's until a client selects another.
+debug_gdbstub::gdb_thread &debug_gdbstub::selected_thread()
+{
+	return m_threads[m_g_thread];
 }
 
 //-------------------------------------------------------------------------
