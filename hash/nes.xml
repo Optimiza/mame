@@ -55478,11 +55478,11 @@ preliminary proto for the PAL version, still running on NTSC systems) or the gfx
 		</part>
 	</software>
 
-<!-- 
-	This does not work on PAL PPU due to bug in OAM handling that causes enemy sprites not being ready in time.
-	On Dendy PPU it works becuase of different timings, while on NTSC PPU it works "by chance" because when 
-	OAMADDR is not less than 8 at rendering start then some bytes are copied to OAM data so that some sprite data
-	is there when the game loop searches for them.
+<!--
+    This does not work on PAL PPU due to bug in OAM handling that causes enemy sprites not being ready in time.
+    On Dendy PPU it works becuase of different timings, while on NTSC PPU it works "by chance" because when
+    OAMADDR is not less than 8 at rendering start then some bytes are copied to OAM data so that some sprite data
+    is there when the game loop searches for them.
 -->
 	<software name="hugeins">
 		<description>Huge Insect (Taiwan)</description>
@@ -77010,6 +77010,22 @@ Other
 			</dataarea>
 			<dataarea name="prg" size="1048576">
 				<rom name="super new year cart 15-in-1 (hummer team)(unl).prg" size="1048576" crc="d38c33ea" sha1="1668ecd49d87d19db8065815f81fcbd17e629606" offset="00000" status="baddump" />
+			</dataarea>
+		</part>
+	</software>
+
+	<!-- not the same as mc_36 -->
+	<software name="mc_36in1" supported="yes">
+		<description>36 in 1 (with Ferrari Grand Prix)</description>
+		<year>200?</year>
+		<publisher>&lt;pirate&gt;</publisher>
+		<part name="cart" interface="nes_cart">
+			<feature name="slot" value="bmc_hik8in1" />
+			<dataarea name="prg" size="1048576">
+				<rom name="prg.bin" size="1048576" crc="3e013958" sha1="75dbdb23df0f0c143b191b9d3057407d3610bdf7" />
+			</dataarea>
+			<dataarea name="chr" size="1048576">
+				<rom name="chr.bin" size="1048576" crc="47c7b72d" sha1="3219ff20ad7931091b3d2e69c088d0fe13cc9cac" />
 			</dataarea>
 		</part>
 	</software>
